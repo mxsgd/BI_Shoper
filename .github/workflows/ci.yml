@@ -51,6 +51,20 @@ jobs:
         run: |
           python -m app.demo --database-url "$DEMO_DB"
           python -m app.demo.snapshot --database-url "$DEMO_DB"
+      # dbt builds staging + marts on the demo database the step above seeded, then the parity tests
+      # check the marts against the CORE tables TransformService built from the same RAW rows.
+      # The second build re-runs fact_orders so the incremental branch is exercised too.
+      - name: dbt build
+        working-directory: dbt
+        env:
+          DBT_PASSWORD: postgres
+          DBT_DBNAME: bi_shoper_demo
+        run: |
+          python -m venv "$RUNNER_TEMP/dbt-venv"
+          "$RUNNER_TEMP/dbt-venv/bin/pip" install -q -r requirements.txt
+          "$RUNNER_TEMP/dbt-venv/bin/dbt" deps --profiles-dir .
+          "$RUNNER_TEMP/dbt-venv/bin/dbt" build --profiles-dir .
+          "$RUNNER_TEMP/dbt-venv/bin/dbt" build --profiles-dir . --select fact_orders+
 
   frontend:
     runs-on: ubuntu-latest

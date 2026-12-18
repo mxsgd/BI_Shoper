@@ -33,7 +33,10 @@ results can be clicked through.
 - **Analytics on top.** Revenue, cohorts and retention, RFM segmentation, channels, funnel
   ([`analytics_core`](backend/app/services/analytics_core)).
 
-In progress: moving the RAW → CORE transforms to [dbt](dbt/) (sources and freshness declared, models next).
+- **dbt, run side by side.** The same star schema is rebuilt in [dbt](dbt/) (staging views → marts in `public_marts`,
+  `fact_orders` incremental). Parity tests in CI fail if any mart row differs from the CORE table the Python
+  transform built from the same RAW rows ([`tests/parity`](dbt/tests/parity)). The API still reads CORE;
+  switching it to the marts is the next step.
 
 ## Architecture
 
@@ -102,7 +105,7 @@ that store. It is ignored for requests from anywhere else; never set it on a dep
 
 ## Tech stack
 
-Python, FastAPI, SQLAlchemy, Alembic, APScheduler, PostgreSQL, dbt (in progress), pytest, GitHub Actions ·
+Python, FastAPI, SQLAlchemy, Alembic, APScheduler, PostgreSQL, dbt, pytest, GitHub Actions ·
 React, TypeScript, Vite, Tailwind CSS, Recharts · Shoper REST API, Google Analytics 4 Data API
 
 ## Repository structure
@@ -110,7 +113,7 @@ React, TypeScript, Vite, Tailwind CSS, Recharts · Shoper REST API, Google Analy
 ```text
 backend/            ingestion, transforms, data-quality checks, analytics API, Alembic migrations, tests
 analytics-embed/    React panel (also built as the static demo)
-dbt/                dbt project for the RAW -> CORE transforms (in progress)
+dbt/                dbt staging + marts, parity-tested against the Python CORE
 tracker/            storefront event tracker (demo data only)
 docs/               Shoper integration, API reference, database management
 ```

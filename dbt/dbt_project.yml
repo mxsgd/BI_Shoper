@@ -28,3 +28,13 @@ models:
     # `dbt build`, then read many times for free instead of being recomputed per request.
     marts:
       +materialized: table
+      # Own schema (public_marts), so the marts never collide with the CORE tables of the same
+      # name that TransformService writes into public while both pipelines run side by side.
+      +schema: marts
+
+data_tests:
+  bi_shoper:
+    # Parity tests only make sense where CORE was built from the same RAW rows as the marts
+    # (CI, the demo database). `dbt build --exclude tag:parity` skips them anywhere else.
+    parity:
+      +tags: ["parity"]

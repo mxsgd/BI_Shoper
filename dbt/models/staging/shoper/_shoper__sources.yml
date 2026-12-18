@@ -18,9 +18,11 @@ sources:
       - name: orders
         identifier: raw_orders
         description: One row per order, exactly as synced from Shoper's /orders endpoint.
-        loaded_at_field: loaded_at
+        # The upsert never overwrites loaded_at (first insert), but bumps updated_at on every re-sync.
+        # loaded_at alone would only move when a NEW order arrives.
+        loaded_at_field: coalesce(updated_at, loaded_at)
         freshness:
-          # dbt checks the newest loaded_at against "now" at the moment `dbt source freshness` runs.
+          # dbt checks the newest timestamp against "now" at the moment `dbt source freshness` runs.
           # This answers "is the sync job still alive?", not "did we get orders recently" - a quiet
           # week with zero orders is not the same failure as a sync job that silently died.
           warn_after: { count: 6, period: hour }
@@ -49,3 +51,15 @@ sources:
       - name: taxes
         identifier: raw_taxes
         description: Tax rate definitions referenced by products.
+
+  # The star schema TransformService (Python) writes. Declared only so the parity tests in
+  # tests/parity/ can compare it with the dbt marts - no model reads from it.
+  - name: core
+    description: CORE tables built by backend/app/services/transform_service.py.
+    schema: public
+    tables:
+      - name: dim_categories
+      - name: dim_products
+      - name: dim_customers
+      - name: fact_orders
+      - name: fact_order_items
