@@ -1,0 +1,81 @@
+# The star schema rebuilt in dbt. Built into the "<target schema>_marts" schema (public_marts), next to
+# the CORE tables that TransformService writes into public. The API still reads CORE; the parity tests
+# in tests/parity/ prove both pipelines agree before anything is switched over.
+version: 2
+
+models:
+  - name: dim_categories
+    description: One row per category; parent_id points back into this model.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, category_id]
+    columns:
+      - name: category_name
+        data_tests: [not_null]
+
+  - name: dim_products
+    description: One row per product, with brand and base-variant prices.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, product_id]
+    columns:
+      - name: product_name
+        data_tests: [not_null]
+
+  - name: dim_customers
+    description: One row per registered customer, with order roll-ups and RFM score.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, customer_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rfm_score ~ '^[1-5]{3}$'"
+          config:
+            where: "total_orders > 0"
+    columns:
+      - name: customer_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'returning']
+
+  - name: fact_orders
+    description: One row per order. Incremental, keyed by (store_id, order_id).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, order_id]
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: gross_value
+        data_tests: [not_null]
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['paid', 'unpaid']
+      - name: source_channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['shop', 'facebook', 'mobile', 'allegro', 'webapi', 'panel', 'admin', 'google', 'other']
+      - name: source_updated_at
+        description: Newest RAW timestamp of the order - the watermark the incremental filter reads.
+        data_tests: [not_null]
+
+  - name: fact_order_items
+    description: One row per order line.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, order_item_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "quantity > 0"
+    columns:
+      - name: order_id
+        data_tests: [not_null]
