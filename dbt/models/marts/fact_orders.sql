@@ -15,12 +15,10 @@ with orders as (
     select * from {{ ref('stg_shoper__orders') }}
 
     {% if is_incremental() %}
-    -- TODO(you): keep only the orders that changed since the last run.
-    --   * {{ this }} is this table as it stands now; source_updated_at (selected below) is the
-    --     newest RAW timestamp of each order already in it.
-    --   * updated_at is NULL until a row's first re-sync, so compare coalesce(updated_at, loaded_at).
-    --   * take a lookback window off the watermark, so a sync still writing during the last run is not missed.
-    --   * {{ this }} is empty after a failed first run: guard max() against NULL.
+    where coalesce(updated_at, loaded_at) > (
+        select coalesce(max(source_updated_at), '1970-01-01') - interval '1 day'
+        from {{ this }}
+    )
     {% endif %}
 
 ),
@@ -68,7 +66,7 @@ select
     o.shipping_cost                                          as shipping_value,
     -- The API sends discounts as percentages; CORE stores this sum as fact_orders.discount_value.
     greatest(o.discount_client_pct + o.discount_group_pct
-             + o.discount_levels_pct + o.discount_code_pct, 0) as discount_pct_total,
+        + o.discount_levels_pct + o.discount_code_pct, 0) as discount_pct_total,
     -- Purchase cost of the lines. CORE stores this in fact_orders.margin_value, which despite
     -- the name is the cost, not gross - cost.
     coalesce(c.total_cost, 0)                                as cost_value,
