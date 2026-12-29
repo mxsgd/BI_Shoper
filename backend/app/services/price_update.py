@@ -249,13 +249,6 @@ def _response_request_id(response: object) -> str:
     return str(response.get("request_id") or response.get("trace_id") or "")
 
 
-def _is_base_stock_api_error(api_err: str | None) -> bool:
-    if not api_err:
-        return False
-    low = api_err.lower()
-    return "stocka bazowego" in low or "stock bazowy" in low
-
-
 class PriceUpdateJobManager:
     def __init__(self):
         self._jobs: dict[str, PriceUpdateJob] = {}

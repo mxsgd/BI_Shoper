@@ -1,5 +1,5 @@
 """CORE: fact_order_items - star schema fact table."""
-from sqlalchemy import BigInteger, Numeric, Integer, DateTime, ForeignKey, ForeignKeyConstraint, PrimaryKeyConstraint, func
+from sqlalchemy import BigInteger, Numeric, Integer, DateTime, ForeignKey, ForeignKeyConstraint, PrimaryKeyConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from ...database import Base
 

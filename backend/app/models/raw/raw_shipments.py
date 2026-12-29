@@ -1,5 +1,5 @@
 """RAW: Shipping methods from Shoper API - staging table."""
-from sqlalchemy import BigInteger, String, Numeric, Integer, Boolean, JSON, ForeignKey, UniqueConstraint, DateTime, func
+from sqlalchemy import String, Numeric, Integer, Boolean, JSON, ForeignKey, UniqueConstraint, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ...database import Base
 

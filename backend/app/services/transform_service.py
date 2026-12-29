@@ -358,59 +358,24 @@ class TransformService:
         current = date(start_year, 1, 1)
         end = date(end_year, 12, 31)
         while current <= end:
-            iso_year, iso_week, _ = current.isocalendar()
-            quarter = (current.month - 1) // 3 + 1
             rows.append({
                 "date_id": current,
                 "day": current.day,
                 "month": current.month,
                 "year": current.year,
-                "week": iso_week,
-                "quarter": quarter,
+                "week": current.isocalendar().week,
+                "quarter": (current.month - 1) // 3 + 1,
                 "is_weekend": current.weekday() >= 5,
             })
             current += timedelta(days=1)
 
-        if rows:
-            placeholders = ", ".join(
-                f"(:d{i}, :day{i}, :mo{i}, :yr{i}, :wk{i}, :qt{i}, :we{i})"
-                for i in range(len(rows))
-            )
-            params = {}
-            for i, r in enumerate(rows):
-                params[f"d{i}"] = r["date_id"]
-                params[f"day{i}"] = r["day"]
-                params[f"mo{i}"] = r["month"]
-                params[f"yr{i}"] = r["year"]
-                params[f"wk{i}"] = r["week"]
-                params[f"qt{i}"] = r["quarter"]
-                params[f"we{i}"] = r["is_weekend"]
-
-            batch_size = 500
-            count = 0
-            for start in range(0, len(rows), batch_size):
-                batch = rows[start : start + batch_size]
-                values_parts = []
-                batch_params = {}
-                for i, r in enumerate(batch):
-                    idx = start + i
-                    values_parts.append(
-                        f"(:d{idx}, :day{idx}, :mo{idx}, :yr{idx}, :wk{idx}, :qt{idx}, :we{idx})"
-                    )
-                    batch_params[f"d{idx}"] = r["date_id"]
-                    batch_params[f"day{idx}"] = r["day"]
-                    batch_params[f"mo{idx}"] = r["month"]
-                    batch_params[f"yr{idx}"] = r["year"]
-                    batch_params[f"wk{idx}"] = r["week"]
-                    batch_params[f"qt{idx}"] = r["quarter"]
-                    batch_params[f"we{idx}"] = r["is_weekend"]
-                sql = text(
-                    "INSERT INTO dim_date (date_id, day, month, year, week, quarter, is_weekend) "
-                    f"VALUES {', '.join(values_parts)} ON CONFLICT DO NOTHING"
-                )
-                await self.db.execute(sql, batch_params)
-                count += len(batch)
-            await self.db.commit()
-            logger.info("Seeded %d rows into dim_date (%d-%d)", count, start_year, end_year)
-            return count
-        return 0
+        await self.db.execute(
+            text(
+                "INSERT INTO dim_date (date_id, day, month, year, week, quarter, is_weekend) "
+                "VALUES (:date_id, :day, :month, :year, :week, :quarter, :is_weekend) ON CONFLICT DO NOTHING"
+            ),
+            rows,
+        )
+        await self.db.commit()
+        logger.info("Seeded %d rows into dim_date (%d-%d)", len(rows), start_year, end_year)
+        return len(rows)

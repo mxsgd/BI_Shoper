@@ -22,7 +22,6 @@ from ..config import Settings, get_settings
 from ..models.shoper_app_installation import INSTALLATION_ACTIVE
 from ..models.store import Store
 from . import shoper_auth as legacy_auth
-from .shoper_client import ShoperClient
 from .shoper_partner_auth import (
     InstallationNotConnectedError,
     ShoperPartnerAuthService,
@@ -83,11 +82,4 @@ async def ensure_store_access_token(
     raise StoreDisconnectedError(
         f"Sklep '{store.name}' nie ma aktywnej instalacji App Store, a tryb legacy "
         "WebAPI jest wylaczony (SHOPER_ENABLE_LEGACY_WEBAPI)."
-    )
-
-
-def build_store_client(store: Store, token: str, on_unauthorized=None) -> ShoperClient:
-    """Create a ShoperClient bound to this store's API URL and store_id."""
-    return ShoperClient(
-        store.api_url, token, on_unauthorized=on_unauthorized, store_id=store.id
     )

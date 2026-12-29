@@ -7,7 +7,6 @@ sys.path.insert(0, ".")
 from sqlalchemy.engine import make_url
 from app.config import get_settings
 from sqlalchemy import create_engine, text
-from sqlalchemy.exc import ProgrammingError
 
 # Parametry połączenia (bez nazwy bazy, bo łączymy się do 'postgres')
 _url = make_url(get_settings().sync_db_url)

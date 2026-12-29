@@ -1,5 +1,5 @@
 """CORE: dim_categories - star schema dimension table."""
-from sqlalchemy import BigInteger, String, ForeignKey, ForeignKeyConstraint, PrimaryKeyConstraint, func
+from sqlalchemy import BigInteger, String, ForeignKey, ForeignKeyConstraint, PrimaryKeyConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from ...database import Base
 

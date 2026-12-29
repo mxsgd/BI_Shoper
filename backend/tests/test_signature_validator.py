@@ -1,6 +1,5 @@
 """Tests of the Shoper HMAC-SHA512 signature validator."""
 
-import hashlib
 import hmac as hmac_mod
 import time
 from unittest import mock

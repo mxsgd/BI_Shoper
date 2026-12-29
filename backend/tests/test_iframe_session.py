@@ -152,7 +152,7 @@ def test_session_store_id_cannot_be_forged():
     token = create_session_token(
         store_id=7, shop_id="s1", secret="k", ttl_seconds=60, now=1000.0
     )
-    payload_b64, _, sig = token.rpartition(".")
+    sig = token.rpartition(".")[2]
     # attacker swaps the payload for one pointing at another store
     forged = create_session_token(
         store_id=999, shop_id="s1", secret="wrong", ttl_seconds=60, now=1000.0

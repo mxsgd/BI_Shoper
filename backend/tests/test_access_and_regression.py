@@ -6,7 +6,6 @@ import httpx
 import pytest
 import respx
 
-from app.config import Settings
 from app.models.shoper_app_installation import ShoperAppInstallation
 from app.models.store import Store
 from app.services.shoper_access import (

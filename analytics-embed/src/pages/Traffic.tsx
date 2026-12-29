@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend, BarChart, Bar,
+  PieChart, Pie, Cell, Legend,
 } from "recharts";
 import { api } from "../api";
 import type { TrafficData } from "../api";

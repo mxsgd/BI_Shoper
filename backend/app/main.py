@@ -16,21 +16,6 @@ from .routers import dashboard, orders, products, customers, stores, analytics, 
 from .scheduler.jobs import setup_scheduler
 from .services.transform_service import TransformService
 
-# Import all models to register them with SQLAlchemy
-from .models import (
-    Store,
-    ShoperAppInstallation,
-    PriceUpdateJobRecord,
-    PriceUpdateLogRecord,
-    RawOrder, RawOrderItem, RawProduct, RawCustomer,
-    RawPayment, RawShipping, RawCategory, RawDiscount, RawStatus,
-    RawProducer, RawTax, RawProductStock, RawParcel, RawUserGroup, RawCurrency,
-    RawGA4Traffic, RawGA4Source, RawGA4Page, RawGA4Geo, RawGA4Device,
-    RawGA4Funnel, RawGA4FunnelDevice, RawGA4CartProduct,
-    FactOrder, FactOrderItem,
-    DimCustomer, DimProduct, DimCategory, DimDate,
-)
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",

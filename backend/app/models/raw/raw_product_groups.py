@@ -1,5 +1,5 @@
 """RAW: Product Groups (Zestawy wariantów) from Shoper API."""
-from sqlalchemy import BigInteger, String, Boolean, Integer, JSON, ForeignKey, UniqueConstraint, DateTime, func
+from sqlalchemy import BigInteger, String, JSON, ForeignKey, UniqueConstraint, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ...database import Base
 

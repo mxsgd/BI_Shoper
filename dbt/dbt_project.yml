@@ -6,10 +6,9 @@ name: "bi_shoper"
 version: "1.0.0"
 
 # Must match a profile name in profiles.yml - that's how dbt knows which
-# database credentials to use for this project (see profiles.yml.example).
+# database credentials to use for this project (see profiles.yml).
 profile: "bi_shoper"
 
-# Where dbt looks for .sql model files.
 model-paths: ["models"]
 # Where dbt writes compiled SQL and run artifacts (manifest.json, run_results.json).
 # Never commit this - it's build output, regenerated on every run.

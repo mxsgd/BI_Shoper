@@ -1,8 +1,3 @@
-# How to run locally:
-#   cd tracker
-#   pip install -r requirements.txt
-#   uvicorn app.main:app --reload --port 8001
-
 import os
 
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession

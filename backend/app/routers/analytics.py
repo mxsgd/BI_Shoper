@@ -6,18 +6,14 @@ Query params: store_id (required), period (days, default 30),
             compare (bool — include previous period for comparison).
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..database import get_db
-from ..services.analytics_core.common import (
-    FocusDateOutOfPeriodError,
-    date_bucket_series_sql as _date_bucket_series_sql,
-)
+from ..services.analytics_core.common import FocusDateOutOfPeriodError
 from ..services.analytics_core.cohorts import CohortsService
 from ..services.analytics_core.customers_analytics import CustomersAnalyticsService
 from ..services.analytics_core.overview import OverviewService
@@ -34,9 +30,6 @@ from .access import current_store_id
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/overview
-# ──────────────────────────────────────────────────────────────────
 @router.get("/overview")
 async def overview(
     store_id: int = Depends(current_store_id),
@@ -56,9 +49,6 @@ async def overview(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/revenue
-# ──────────────────────────────────────────────────────────────────
 @router.get("/revenue")
 async def revenue(
     store_id: int = Depends(current_store_id),
@@ -78,9 +68,6 @@ async def revenue(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/top-products
-# ──────────────────────────────────────────────────────────────────
 @router.get("/top-products")
 async def top_products(
     store_id: int = Depends(current_store_id),
@@ -96,9 +83,6 @@ async def top_products(
     return await svc.get_top_products(store_id, period, limit, sort_by)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/customers
-# ──────────────────────────────────────────────────────────────────
 @router.get("/customers")
 async def customers_analytics(
     store_id: int = Depends(current_store_id),
@@ -112,9 +96,6 @@ async def customers_analytics(
     return await svc.get_customers_analytics(store_id, period)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/trends
-# ──────────────────────────────────────────────────────────────────
 @router.get("/trends")
 async def trends(
     store_id: int = Depends(current_store_id),
@@ -128,9 +109,6 @@ async def trends(
     return await svc.get_trends(store_id, period)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/cohorts
-# ──────────────────────────────────────────────────────────────────
 @router.get("/cohorts")
 async def cohorts(
     store_id: int = Depends(current_store_id),
@@ -144,9 +122,6 @@ async def cohorts(
     return await svc.get_cohorts(store_id, months)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/rfm
-# ──────────────────────────────────────────────────────────────────
 @router.get("/rfm")
 async def rfm_analysis(
     store_id: int = Depends(current_store_id),
@@ -159,9 +134,6 @@ async def rfm_analysis(
     return await svc.get_rfm(store_id)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/channels
-# ──────────────────────────────────────────────────────────────────
 @router.get("/channels")
 async def channels(
     store_id: int = Depends(current_store_id),
@@ -176,9 +148,6 @@ async def channels(
     return await svc.get_channels(store_id, period, group_by)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/traffic  (GA4 data + conversion from Shoper)
-# ──────────────────────────────────────────────────────────────────
 @router.get("/traffic")
 async def traffic(
     store_id: int = Depends(current_store_id),
@@ -195,9 +164,6 @@ async def traffic(
     return await svc.get_traffic(store_id, period, focus_date)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/cart
-# ──────────────────────────────────────────────────────────────────
 
 @router.get("/cart")
 async def cart_analysis(
@@ -213,9 +179,6 @@ async def cart_analysis(
     return await svc.get_cart(store_id, period)
 
 
-# ──────────────────────────────────────────────────────────────────
-# GET /analytics/tracker
-# ──────────────────────────────────────────────────────────────────
 @router.get("/tracker")
 async def tracker_events_summary(
     store_id: int = Depends(current_store_id),

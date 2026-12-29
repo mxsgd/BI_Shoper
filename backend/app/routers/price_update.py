@@ -352,7 +352,7 @@ async def get_price_update_logs(
         "total": total,
         "pages": pages,
         "logs_dropped": logs_dropped,
-        "logs_in_memory": len(job.logs) if hasattr(job, "logs") else 0,
+        "logs_in_memory": len(job.logs),
     }
 
 
