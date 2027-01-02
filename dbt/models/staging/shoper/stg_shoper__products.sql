@@ -33,6 +33,10 @@ renamed as (
         nullif(btrim(ean), '')  as ean,
         type = 1                as is_bundle,
 
+        -- base-variant prices embedded in the product payload; fallback when product_stocks has no base row
+        (stock ->> 'price')::numeric           as stock_price,
+        (stock ->> 'price_wholesale')::numeric as stock_price_wholesale,
+
         -- timestamps
         {{ safe_timestamp('add_date') }}  as created_at,
         {{ safe_timestamp('edit_date') }} as modified_at,

@@ -278,17 +278,6 @@ async def run_ga4_sync() -> dict:
             return {"ok": False, "error": str(e)}
 
 
-async def run_ga4_backfill() -> dict:
-    """Uzupełnij historyczne dane GA4 (okno domyślnie 90 dni)."""
-    async with async_session() as db:
-        try:
-            svc = GA4SyncService(db)
-            return await svc.backfill(90)
-        except Exception as e:
-            logger.error("GA4 backfill failed: %s", e)
-            return {"ok": False, "error": str(e)}
-
-
 def get_ga4_resync_status() -> dict:
     return dict(_ga4_resync_status)
 

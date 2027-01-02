@@ -7,11 +7,11 @@ import logging
 from datetime import datetime, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from ..models.store import Store
-from ..models.order import Order, OrderItem
+from ..models.order import Order
 from ..models.product import Product
 from ..models.customer import Customer
 from ..models.raw import (
@@ -88,8 +88,6 @@ class SyncService:
                     "total": _float_or_zero(o.get("sum")),
                 },
             )
-            # NOTE: on_conflict requires a unique constraint on (store_id, shoper_order_id)
-            # to be added in Alembic migration
             await self.db.execute(stmt)
             await self._upsert_raw_order(o)
             count += 1
@@ -630,10 +628,9 @@ class SyncService:
         elif isinstance(tree, dict):
             _walk(tree, parent_id=None)
 
-        from sqlalchemy import text as sa_text
         for u in updates:
             await self.db.execute(
-                sa_text(
+                text(
                     "UPDATE raw_categories SET translations = "
                     "jsonb_set(COALESCE(translations, '{}')::jsonb, '{_parent_id}', :pid::text::jsonb) "
                     "WHERE store_id = :sid AND category_id = :cid"

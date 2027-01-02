@@ -804,7 +804,7 @@ async def _run_supplement(
                 }
                 try:
                     await asyncio.sleep(RATE_DELAY)
-                    result = await client.post("/product-stocks", payload)
+                    await client.post("/product-stocks", payload)
                     job["log"].append(f"POST [{variant_code}] OK (nowy)")
                     job["ok"] += 1
                 except Exception as exc:

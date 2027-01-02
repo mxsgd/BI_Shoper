@@ -1,5 +1,5 @@
 """RAW: Categories from Shoper API - staging table."""
-from sqlalchemy import BigInteger, String, Boolean, Integer, JSON, ForeignKey, UniqueConstraint, DateTime, func
+from sqlalchemy import BigInteger, Boolean, Integer, JSON, ForeignKey, UniqueConstraint, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column
 from ...database import Base
 

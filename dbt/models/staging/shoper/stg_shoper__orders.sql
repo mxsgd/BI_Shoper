@@ -52,8 +52,9 @@ renamed as (
         total_products                  as items_count,
         origin                          as origin_code,
 
-        -- ETL metadata
-        loaded_at
+        -- ETL metadata: loaded_at = first insert, updated_at = last re-sync (NULL until the first update)
+        loaded_at,
+        updated_at
 
     from source
 

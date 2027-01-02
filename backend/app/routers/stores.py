@@ -28,18 +28,6 @@ class StoreCreate(BaseModel):
     api_password: str | None = None
 
 
-class StoreOut(BaseModel):
-    id: int
-    name: str
-    api_url: str
-    is_active: bool
-    last_sync_orders: str | None = None
-    last_sync_products: str | None = None
-    api_token_expires_at: str | None = None
-    api_token_updated_at: str | None = None
-    has_api_credentials: bool = False
-
-
 class StoreAuthUpdate(BaseModel):
     api_token: str | None = None
     api_login: str | None = None

@@ -1,5 +1,5 @@
 """CORE: dim_date - star schema dimension table (time dimension)."""
-from sqlalchemy import Date, Integer, Boolean, func
+from sqlalchemy import Date, Integer, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 from ...database import Base
 

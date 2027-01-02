@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 # Import models
 sys.path.insert(0, ".")
 from app.models.core.dim_date import DimDate
-from app.database import Base
 
 _url = make_url(get_settings().sync_db_url)
 DB_CONFIG = {
@@ -54,7 +53,7 @@ def generate_dim_date(start_year: int = 2020, end_year: int = 2030):
             
             while current_date <= end_date:
                 # Oblicz tydzień (ISO week)
-                iso_year, iso_week, iso_weekday = current_date.isocalendar()
+                iso_week = current_date.isocalendar().week
                 
                 # Oblicz kwartał
                 quarter = (current_date.month - 1) // 3 + 1

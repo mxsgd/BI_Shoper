@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
 
 from ..models.order import Order, OrderItem
-from ..models.product import Product
 from ..models.customer import Customer
 
 logger = logging.getLogger(__name__)

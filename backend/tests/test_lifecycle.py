@@ -1,7 +1,6 @@
 """Tests of the App Store lifecycle endpoint POST /api/shoper/app-store/event."""
 
 import httpx
-import pytest
 import pytest_asyncio
 import respx
 from fastapi import FastAPI

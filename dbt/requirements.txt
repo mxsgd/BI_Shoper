@@ -1,0 +1,3 @@
+# dbt lives in its own virtualenv: its dependency tree is large and is kept apart from the backend's.
+dbt-core==1.12.5
+dbt-postgres==1.11.0

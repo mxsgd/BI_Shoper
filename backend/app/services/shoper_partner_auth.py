@@ -250,15 +250,6 @@ class ShoperPartnerAuthService:
                 return self.cipher.decrypt(installation.access_token_encrypted)
             return await self.refresh_access_token(installation)
 
-    async def revoke_or_remove_credentials(self, installation: ShoperAppInstallation) -> None:
-        """Wipe stored token material (uninstall)."""
-        installation.access_token_encrypted = None
-        installation.refresh_token_encrypted = None
-        installation.token_expires_at = None
-        installation.token_updated_at = _utcnow()
-        self.db.add(installation)
-        await self.db.commit()
-
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------
